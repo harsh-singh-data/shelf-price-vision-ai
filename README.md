@@ -1,0 +1,36 @@
+# Shelf-Price Vision AI
+
+Vision AI that checks promo prices on 1,600 store shelf photos a day: OCR + vision-LLM cascade, 9-model benchmark, free-GPU fallback
+
+> Case study. The work was done at Sundrop Brands; code and data belong to the company, so this repo covers the problem, the design and the results.
+
+**Stack:** Python, OpenCV, RapidOCR, Gemini Flash / Flash-Lite, open vision models (Qwen-VL, Gemma 3) on Kaggle GPUs, OpenRouter, PostgreSQL, Linux cron
+
+## The problem
+Field merchandisers photograph promo shelves in large-format retail stores every day to prove the offer price is on the tag. Nobody could check tens of thousands of photos by hand, and the existing OCR pipeline could decide only **42%** of them. The photos are small (750x1000), tags are tiny, and the budget for AI calls was close to zero.
+
+## How it works
+```mermaid
+flowchart LR
+  A[Nightly pull<br/>1,600 shelf photos<br/>9 retail chains] --> B{Blank / covered<br/>frame check}
+  B -->|blank| X[Flag to officer]
+  B --> C[OCR funnel<br/>3x tag zoom<br/>yellow-tag finder]
+  C -->|settled ~40%| R[Daily Excel<br/>per photo verdict]
+  C -->|hard ones,<br/>hardest first| G[Gemini Flash<br/>97% on answer key]
+  G -->|free cap hit| M[Free backup model<br/>94%]
+  M -->|cap hit| K[Self-hosted open model<br/>Kaggle GPU<br/>takes all leftovers]
+  G --> R
+  M --> R
+  K --> R
+```
+
+<!--AUTO-->
+## Results
+- Price-checked **27,700 promo photos** from **888 Reliance Smart stores** with a **9-stage OCR funnel**
+- Lifted auto-passes **9,080 to 9,702** (**95.5%** agree with old pipeline, 4,780 of 5,003) via **3x price-tag zoom** and yellow-tag colour detection; scaled to **~6,000 photos/day** batches (OCR settles ~40%, rest queued to free vision AI)
+- Built a **₹0 vision-AI reader** for promo shelf photos that falls back across **5 free models on 3 providers** (Gemini, Groq, OpenRouter; **8 Gemini keys**) and waits for each quota reset; on a **200-photo answer key** it read the shelf price right on **142 of 145** tags and got **97%** of price verdicts right; added a per-person **morning report** (906 photos/day in **14 s**) that also flags blank-frame uploads and re-used photos
+- Flagged **354 likely non-compliant shelf tags** across **2 SKUs** by matching OCR prices to the promo offer list
+- Traced unreadable tags to the field app saving every photo at **750x1000** (no hi-res copy exists), pointing to the fix: a **tag close-up photo** in the form
+- Benchmarked **9 OCR / vision-LLM readers** on a **200-photo answer key**: Gemini **97%**, best open model **88%**, OCR **64%**, old pipeline **42%**; ran open models on a free **30 h/week Kaggle GPU** with per-model time caps
+- Automated a nightly feed of **1,610 store photos/day** from **9 retail chains** (pulled in **3 min**) into a **cost-aware cascade** (OCR, Gemini, free backup, self-hosted open model) that routes the hardest photos to the best reader
+<!--/AUTO-->
