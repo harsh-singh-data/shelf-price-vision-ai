@@ -32,5 +32,5 @@ flowchart LR
 - Flagged **354 likely non-compliant shelf tags** across **2 SKUs** by matching OCR prices to the promo offer list
 - Traced unreadable tags to the field app saving every photo at **750x1000** (no hi-res copy exists), pointing to the fix: a **tag close-up photo** in the form
 - Benchmarked **9 OCR / vision-LLM readers** on a **200-photo answer key**: Gemini **97%**, best open model **88%**, OCR **64%**, old pipeline **42%**; ran open models on a free **30 h/week Kaggle GPU** with per-model time caps
-- Automated a nightly feed of **1,610 store photos/day** from **9 retail chains** (pulled in **3 min**) into a **cost-aware cascade** (OCR, Gemini, free backup, self-hosted open model) that routes the hardest photos to the best reader
+- Shipped a nightly job that checks **1,610 store photos/day** from **9 retail chains** end to end in **7 min**: pulls the day's forms, screens out blank frames (**4%**) at zero AI cost, reads tags through a **cost-aware cascade** of free vision models, and delivers a one-day issues Excel on an admin web card with every download logged
 <!--/AUTO-->
